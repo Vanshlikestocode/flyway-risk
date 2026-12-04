@@ -136,7 +136,7 @@ export default function Scorecard() {
               <th className="py-2 pr-3 text-right font-normal">Brier</th>
               <th className="py-2 pr-3 text-right font-normal">Log loss</th>
               <th className="py-2 pr-3 text-right font-normal">Top 5% holds</th>
-              <th className="py-2 text-right font-normal">vs same as last month</th>
+              <th className="py-2 text-right font-normal">Brier vs same as last month</th>
             </tr>
           </thead>
           <tbody className="tnum">
@@ -150,7 +150,7 @@ export default function Scorecard() {
                 <td className="py-2.5 pr-3 text-right">{f4(r.models[m].brier)}</td>
                 <td className="py-2.5 pr-3 text-right">{f4(r.models[m].logloss)}</td>
                 <td className="py-2.5 pr-3 text-right">{pc(r.models[m].capture5)}</td>
-                <td className="py-2.5 text-right">{m === "persistence" ? "reference" : `${r.models[m].skill_vs_persistence >= 0 ? "" : "−"}${pc(Math.abs(r.models[m].skill_vs_persistence))} ${r.models[m].skill_vs_persistence >= 0 ? "lower" : "higher"}`}</td>
+                <td className="py-2.5 text-right">{m === "persistence" ? "reference" : `${pc(Math.abs(r.models[m].skill_vs_persistence), 1)} ${r.models[m].skill_vs_persistence >= 0 ? "better" : "worse"}`}</td>
               </tr>
             ))}
           </tbody>

@@ -32,6 +32,9 @@ export async function loadGeo(): Promise<Geo> {
   };
 }
 
+// where each flyway's name sits (inside the lower 48, staggered north/south so neighbours don't collide)
+const LABEL_AT: Record<string, [number, number]> = { Pacific: [-119.5, 45.5], Central: [-101, 40.5], Mississippi: [-89.5, 45], Atlantic: [-78.5, 38.5] };
+
 // token values (canvas cannot read CSS variables cheaply every frame)
 const C = {
   water: "#0b1216",
@@ -171,15 +174,6 @@ export default function FlywayMap({ geo, counties, risk, detections, selected, f
       path(f);
       ctx.stroke();
     }
-    // flyway names
-    ctx.font = `600 ${Math.max(11, Math.min(14, v.scale / 70))}px var(--font-atkinson), sans-serif`;
-    ctx.fillStyle = `rgba(${C.reed},0.8)`;
-    ctx.textAlign = "center";
-    for (const f of geo.paths.filter((p) => p.properties.lane === 2)) {
-      const c = f.geometry.coordinates;
-      const pt = proj(c[Math.floor(c.length * 0.18)] as [number, number]);
-      if (pt) ctx.fillText(`${f.properties.flyway} Flyway`.toUpperCase(), pt[0], pt[1] - 8);
-    }
     // detections
     for (const [fips, kind] of detections) {
       const i = index.get(fips);
@@ -202,6 +196,26 @@ export default function FlywayMap({ geo, counties, risk, detections, selected, f
         ctx.closePath();
         ctx.fill();
       }
+    }
+    // flyway names
+    ctx.font = `600 ${Math.max(11, Math.min(14, v.scale / 70))}px var(--font-atkinson), sans-serif`;
+    ctx.fillStyle = `rgba(${C.reed},0.95)`;
+    ctx.textAlign = "center";
+    const placed: [number, number, number, number][] = []; // label boxes, so names never sit on each other
+    for (const [name, at] of Object.entries(LABEL_AT)) {
+      if (size.w < 640) break; // too narrow for readable names: a caption under the map lists the flyways instead
+      const pt = proj(at);
+      if (!pt) continue;
+      const text = `${name} Flyway`.toUpperCase();
+      const half = ctx.measureText(text).width / 2 + 6;
+      const box: [number, number, number, number] = [pt[0] - half, pt[1] - 16, pt[0] + half, pt[1] + 4];
+      if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      placed.push(box);
+      ctx.lineWidth = 3.5;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(18,19,15,0.85)"; // dark halo keeps names legible over bright counties
+      ctx.strokeText(text, pt[0], pt[1]);
+      ctx.fillText(text, pt[0], pt[1]);
     }
     // selection
     if (selected != null && shapes[selected]) {

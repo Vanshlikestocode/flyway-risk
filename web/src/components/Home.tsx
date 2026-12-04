@@ -147,6 +147,8 @@ export default function Home() {
             </div>
           </div>
 
+          <p className="px-4 pt-3 text-sm text-faint sm:hidden">Dashed lines split the flyways, west to east: Pacific, Central, Mississippi, Atlantic.</p>
+
           {/* replay strip: last weeks' detections becoming this week's odds */}
           <div className="flex flex-wrap items-center gap-3 px-4 py-3 md:px-6">
             <button
