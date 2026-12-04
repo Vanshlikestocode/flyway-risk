@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+pythonpath = ["engine"]
+
+[tool.ruff]
+line-length = 140

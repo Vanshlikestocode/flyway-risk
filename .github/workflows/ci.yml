@@ -1,0 +1,30 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install numpy scipy pandas scikit-learn openpyxl requests pytest ruff
+      - run: ruff check engine tests
+      - name: Fetch public data
+        run: PYTHONPATH=engine python -m flyway.fetch --static
+      - run: pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - working-directory: web
+        run: |
+          npm ci
+          node --experimental-strip-types --test src/lib/data.test.ts
+          npm run lint
+          npm run build

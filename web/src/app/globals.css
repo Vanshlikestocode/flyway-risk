@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/*
+ * Marsh at dusk. Peat and slate ground, reed-straw linework, an ember risk scale that rises in lightness,
+ * and one accent: speculum blue (the mallard's wing patch) for "your county / selected". See DESIGN.md.
+ * Pairs checked with intelligent-design-system/scripts/contrast.py.
+ */
+@theme {
+  --color-bg: #12130f;
+  --color-water: #0b1216;
+  --color-surface: #1b1c17;
+  --color-raised: #25261f;
+  --color-line: #3a3b31;
+  --color-edge: #6e6c5c;
+  --color-fg: #f1ecdf;
+  --color-muted: #c2bba6;
+  --color-faint: #9c9681;
+  --color-reed: #c9b98a;
+  --color-speculum: #8ea6f5;
+  --color-alert: #f0b35a;
+  --color-ember-0: #2a1e16;
+  --color-ember-1: #5a3220;
+  --color-ember-2: #94482a;
+  --color-ember-3: #c9683a;
+  --color-ember-4: #ee9a5e;
+  --color-ember-5: #fbd8b0;
+
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+
+  --radius-control: 6px;
+  --radius-panel: 12px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-speculum);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-speculum);
+    color: var(--color-bg);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  a {
+    color: var(--color-speculum);
+    text-underline-offset: 3px;
+  }
+}
+
+@layer components {
+  .panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .field {
+    background: var(--color-raised);
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-control);
+    color: var(--color-fg);
+    padding: 0.5rem 0.75rem;
+    min-height: 44px;
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--color-speculum);
+    outline-offset: 1px;
+  }
+  .btn {
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-control);
+    padding: 0.5rem 0.875rem;
+    min-height: 44px;
+    color: var(--color-fg);
+    background: var(--color-raised);
+    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  }
+  .btn:hover {
+    border-color: var(--color-reed);
+  }
+  .btn[aria-pressed="true"] {
+    border-color: var(--color-speculum);
+    background: color-mix(in oklab, var(--color-speculum) 16%, var(--color-raised));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

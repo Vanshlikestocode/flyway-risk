@@ -1,0 +1,32 @@
+{
+ "y_poultry": {
+  "inputs": [
+   "gbm",
+   "persistence",
+   "seasonal",
+   "hawkes"
+  ],
+  "coef": [
+   0.454239,
+   -0.059171,
+   0.091106,
+   0.534632
+  ],
+  "intercept": 0.062104
+ },
+ "y_any": {
+  "inputs": [
+   "gbm",
+   "persistence",
+   "seasonal",
+   "hawkes"
+  ],
+  "coef": [
+   0.542306,
+   0.143727,
+   0.092644,
+   0.317636
+  ],
+  "intercept": 0.28833
+ }
+}

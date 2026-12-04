@@ -1,0 +1,43 @@
+name: weekly forecast
+# Every Monday: fetch APHIS tables, top up weather, refit, forecast this week, score finished weeks, commit.
+# The commit to main redeploys the site (Vercel Git integration).
+on:
+  schedule:
+    - cron: "0 15 * * 1" # Monday 15:00 UTC, after APHIS's Friday/Monday postings
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install numpy scipy pandas scikit-learn openpyxl requests pytest
+      - name: Fetch
+        run: PYTHONPATH=engine python -m flyway.fetch --static
+      - name: Weather
+        run: PYTHONPATH=engine python -m flyway.weather
+      - name: Tests on fresh data
+        run: pytest -q
+      - name: Forecast, score, export
+        run: PYTHONPATH=engine python -m flyway.forecast
+      - name: Check export
+        run: PYTHONPATH=engine python -m flyway.check
+      - name: Commit
+        run: |
+          git config user.name "flyway-risk bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add store web/public/data
+          git diff --cached --quiet && echo "nothing new" && exit 0
+          git commit -m "Weekly forecast $(date -u +%Y-%m-%d)"
+          git push
