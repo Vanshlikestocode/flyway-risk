@@ -16,6 +16,8 @@ function fmtDay(iso: string) {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
+const WEEK_MS = 1400; // replay speed: time the slider takes to cross one week
+
 export default function Home() {
   const [geo, setGeo] = useState<Geo | null>(null);
   const [c, setC] = useState<Counties | null>(null);
@@ -27,6 +29,7 @@ export default function Home() {
   const [state, setState] = useState<string>("");
   const [frame, setFrame] = useState<number | null>(null); // replay week index; null = this week
   const [playing, setPlaying] = useState(false);
+  const [pos, setPos] = useState<number | null>(null); // slider position in weeks while replaying (fractional, so it glides)
   const [stale, setStale] = useState(false);
 
   useEffect(() => {
@@ -48,20 +51,25 @@ export default function Home() {
       .catch((e) => setErr(String(e)));
   }, []);
 
-  // replay: step through the stored weeks, then return to this week
+  // replay: the slider glides through the stored weeks (the map changes as it crosses each week), then returns to this week
   useEffect(() => {
     if (!playing) return;
-    const id = setInterval(() => {
-      setFrame((k) => {
-        const next = k == null ? 0 : k + 1;
-        if (next >= weeks.length) {
-          setPlaying(false);
-          return null;
-        }
-        return next;
-      });
-    }, 1400);
-    return () => clearInterval(id);
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = (now - t0) / WEEK_MS;
+      if (p >= weeks.length) {
+        setPlaying(false);
+        setPos(null);
+        setFrame(null);
+        return;
+      }
+      setPos(p);
+      setFrame(Math.floor(p)); // same value is a no-op, so the map redraws once per week
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [playing, weeks.length]);
 
   const pick = (i: number | null) => {
@@ -154,8 +162,10 @@ export default function Home() {
             <button
               className="btn flex items-center gap-2"
               onClick={() => {
-                if (playing) setPlaying(false);
-                else {
+                if (playing) {
+                  setPlaying(false);
+                  setPos(null);
+                } else {
                   setFrame(0);
                   setPlaying(true);
                 }
@@ -172,9 +182,11 @@ export default function Home() {
                 type="range"
                 min={0}
                 max={weeks.length}
-                value={frame ?? weeks.length}
+                step={playing ? "any" : 1}
+                value={pos ?? frame ?? weeks.length}
                 onChange={(e) => {
                   setPlaying(false);
+                  setPos(null);
                   const v = Number(e.target.value);
                   setFrame(v >= weeks.length ? null : v);
                 }}

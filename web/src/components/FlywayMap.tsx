@@ -105,6 +105,7 @@ export default function FlywayMap({ geo, counties, risk, detections, selected, f
 
   const view = useRef<{ scale: number; tx: number; ty: number } | null>(null);
   const projRef = useRef<GeoProjection | null>(null);
+  const outlines = useRef<{ key: string; shapes: unknown; paths: (Path2D | null)[] } | null>(null);
 
   const drawBase = useCallback(() => {
     const cv = base.current;
@@ -128,14 +129,18 @@ export default function FlywayMap({ geo, counties, risk, detections, selected, f
       path(f);
       ctx.fill();
     }
-    // counties by ember step
-    const buckets: number[][] = [[], [], [], [], [], []];
-    shapes.forEach((s, i) => s && buckets[risk ? emberStep(risk[i]) : 0].push(i));
-    buckets.forEach((ids, k) => {
+    // counties by ember step; projected outlines are cached per view, so a replay week only refills them
+    const key = `${v.scale}|${v.tx}|${v.ty}`;
+    if (outlines.current?.key !== key || outlines.current.shapes !== shapes) {
+      const svg = geoPath(proj);
+      outlines.current = { key, shapes, paths: shapes.map((s) => (s ? new Path2D(svg(s) ?? "") : null)) };
+    }
+    const op = outlines.current.paths;
+    const buckets = Array.from({ length: 6 }, () => new Path2D());
+    op.forEach((p, i) => p && buckets[risk ? emberStep(risk[i]) : 0].addPath(p));
+    buckets.forEach((b, k) => {
       ctx.fillStyle = k === 0 ? C.land : C.ember[k];
-      ctx.beginPath();
-      for (const i of ids) path(shapes[i]!);
-      ctx.fill();
+      ctx.fill(b);
     });
     // glow: the brightest steps again, blurred and added as light
     if (risk) {
@@ -145,9 +150,7 @@ export default function FlywayMap({ geo, counties, risk, detections, selected, f
       for (const k of [3, 4, 5]) {
         ctx.globalAlpha = 0.18 + 0.1 * (k - 3);
         ctx.fillStyle = C.ember[k];
-        ctx.beginPath();
-        for (const i of buckets[k]) path(shapes[i]!);
-        ctx.fill();
+        ctx.fill(buckets[k]);
       }
       ctx.restore();
     }

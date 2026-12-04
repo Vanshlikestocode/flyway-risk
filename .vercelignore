@@ -1,0 +1,5 @@
+# Vercel builds web/ only (project root directory = web); keep local data, venv and engine out of the upload
+/*
+!/web
+/web/node_modules
+/web/.next
