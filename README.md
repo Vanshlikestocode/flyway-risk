@@ -84,6 +84,8 @@ from 30 November 2026 on are stored unchanged and scored as their four weeks fin
 
 `web/` (Next.js 16, Tailwind 4, d3-geo on canvas, Apache ECharts): the map and county finder, the replay, and the
 scorecard. `.github/workflows/weekly.yml` refreshes everything every Monday and commits the new forecast.
+Vercel's Git integration (project root `web/`, production branch `main`) deploys every push to `main`, so that
+weekly commit puts the new forecast live with no manual step.
 
 ## Run it
 
