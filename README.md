@@ -1,5 +1,9 @@
 # Flyway Risk
 
+**[Try it live](https://flyway-risk.vercel.app)**: no sign-up needed.
+
+[![Flyway Risk home page](docs/images/home.jpg)](https://flyway-risk.vercel.app)
+
 **Where H5N1 bird flu is likely to turn up next: a weekly, county-level chance of a new confirmed detection
 in the next four weeks, explained in plain words and scored against what happened.**
 
